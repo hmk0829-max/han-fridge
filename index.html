@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0f1a">
+<title>냉장고 지킴이</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0a0f1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d45;
+  --accent: #00c896;
+  --accent2: #0084ff;
+  --warn: #ff9500;
+  --danger: #ff3b55;
+  --text: #e8f0fe;
+  --text2: #7a8ba8;
+  --text3: #4a5c73;
+  --radius: 14px;
+  --font: 'Noto Sans KR', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ── SETUP SCREEN ── */
+#setup-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 32px 24px;
+  background: radial-gradient(ellipse at 50% 0%, #0d2240 0%, var(--bg) 70%);
+}
+
+.setup-logo {
+  font-size: 52px;
+  margin-bottom: 16px;
+  filter: drop-shadow(0 0 24px rgba(0,200,150,0.4));
+}
+
+.setup-title {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  background: linear-gradient(135deg, #00c896, #0084ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.setup-sub {
+  font-size: 14px;
+  color: var(--text2);
+  text-align: center;
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.setup-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.setup-section {
+  margin-bottom: 24px;
+}
+
+.setup-section:last-child { margin-bottom: 0; }
+
+.setup-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text2);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.setup-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.setup-input:focus { border-color: var(--accent); }
+.setup-input::placeholder { color: var(--text3); }
+
+.setup-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: var(--text3);
+  font-size: 12px;
+}
+.setup-divider::before, .setup-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #00c896, #0084ff);
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+.btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+
+.btn-secondary {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  color: var(--text2);
+  font-family: var(--font);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+  margin-top: 10px;
+}
+.btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── MAIN APP ── */
+#app { display: none; min-height: 100dvh; }
+
+/* Header */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(10,15,26,0.85);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; }
+.header-logo { font-size: 22px; }
+.header-title { font-size: 16px; font-weight: 700; }
+.header-sync {
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--accent);
+  background: rgba(0,200,150,0.1);
+  border: 1px solid rgba(0,200,150,0.2);
+  border-radius: 20px;
+  padding: 3px 8px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sync-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.header-user {
+  font-size: 11px;
+  color: var(--text2);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px;
+  gap: 4px;
+}
+
+.tab-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 12px 4px;
+  color: var(--text3);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-icon { font-size: 18px; }
+
+/* Content */
+.tab-content { display: none; padding: 16px; padding-bottom: 100px; }
+.tab-content.active { display: block; }
+
+/* Summary Cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.stat-card.danger::before { background: var(--danger); }
+.stat-card.warn::before { background: var(--warn); }
+.stat-card.good::before { background: var(--accent); }
+.stat-card.total::before { background: var(--accent2); }
+
+.stat-num {
+  font-family: var(--mono);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card.danger .stat-num { color: var(--danger); }
+.stat-card.warn .stat-num { color: var(--warn); }
+.stat-card.good .stat-num { color: var(--accent); }
+.stat-card.total .stat-num { color: var(--accent2); }
+
+.stat-label { font-size: 11px; color: var(--text2); }
+
+/* Urgent section */
+.section-title {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Item Card */
+.item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.item-card:active { transform: scale(0.99); background: var(--surface2); }
+
+.item-card.status-danger { border-left: 3px solid var(--danger); }
+.item-card.status-warn { border-left: 3px solid var(--warn); }
+.item-card.status-good { border-left: 3px solid var(--accent); }
+.item-card.status-none { border-left: 3px solid var(--text3); }
+
+.item-emoji { font-size: 28px; flex-shrink: 0; }
+
+.item-info { flex: 1; min-width: 0; }
+
+.item-name {
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.item-category {
+  font-size: 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: var(--text3);
+}
+
+.item-date {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.item-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.badge-danger { background: rgba(255,59,85,0.15); color: var(--danger); }
+.badge-warn { background: rgba(255,149,0,0.15); color: var(--warn); }
+.badge-good { background: rgba(0,200,150,0.15); color: var(--accent); }
+.badge-none { background: var(--surface2); color: var(--text3); }
+
+.item-qty {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text2);
+  flex-shrink: 0;
+}
+
+.item-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.icon-btn {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  color: var(--text2);
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+}
+
+.icon-btn.consume { color: var(--accent); }
+.icon-btn.delete { color: var(--danger); }
+.icon-btn:active { background: var(--border); }
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filter-bar::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  flex-shrink: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.filter-chip.active {
+  background: rgba(0,200,150,0.15);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Add FAB */
+.fab {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 56px; height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #00c896, #0084ff);
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0,200,150,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 90;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.fab:active { transform: scale(0.94); }
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: rgba(17,24,39,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+}
+
+.nav-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  padding: 10px 4px;
+  color: var(--text3);
+  font-family: var(--font);
+  font-size: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transition: color 0.2s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-icon { font-size: 20px; }
+
+/* Modal */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  z-index: 200;
+  align-items: flex-end;
+}
+.modal-overlay.open { display: flex; }
+
+.modal-sheet {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px 40px;
+  width: 100%;
+  max-height: 92dvh;
+  overflow-y: auto;
+  animation: slideUp 0.28s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 20px;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.form-group { margin-bottom: 16px; }
+.form-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; display: block; }
+
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--accent); }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.cat-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 6px;
+  font-size: 12px;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+.cat-btn.selected { background: rgba(0,200,150,0.12); border-color: var(--accent); color: var(--accent); }
+.cat-emoji { font-size: 20px; }
+
+/* Scan Modal */
+.scan-area {
+  background: var(--surface2);
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 32px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.scan-area.active { border-color: var(--accent); }
+.scan-icon { font-size: 40px; margin-bottom: 8px; }
+.scan-text { font-size: 14px; color: var(--text2); }
+.scan-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+#file-input { display: none; }
+
+.scan-preview {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.scan-results {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.scan-result-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 10px;
+  font-size: 14px;
+}
+.scan-result-item:last-child { border-bottom: none; }
+
+.scan-result-check {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.scan-result-check.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #000;
+}
+
+.scan-loading {
+  display: none;
+  text-align: center;
+  padding: 20px;
+}
+.scan-spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 10px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Settings */
+.settings-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.settings-row:last-child { border-bottom: none; }
+.settings-row:active { background: var(--surface2); }
+
+.settings-row-left { display: flex; flex-direction: column; gap: 2px; }
+.settings-row-title { font-size: 14px; font-weight: 500; }
+.settings-row-sub { font-size: 12px; color: var(--text2); }
+.settings-row-right { font-size: 20px; color: var(--text3); }
+
+/* Toggle */
+.toggle {
+  width: 44px; height: 24px;
+  border-radius: 12px;
+  background: var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+.toggle.on::after { left: 22px; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 300;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--text3);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* Firebase config notice */
+.config-notice {
+  background: rgba(0,132,255,0.08);
+  border: 1px solid rgba(0,132,255,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--accent2);
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+/* API Key input */
+.api-key-section {
+  background: rgba(0,200,150,0.05);
+  border: 1px solid rgba(0,200,150,0.15);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- SETUP SCREEN -->
+<div id="setup-screen">
+  <div class="setup-logo">🧊</div>
+  <div class="setup-title">냉장고 지킴이</div>
+  <div class="setup-sub">식재료 낭비 없는 스마트 냉장고 관리<br>가족과 실시간으로 함께 관리하세요</div>
+
+  <div class="setup-card">
+    <div class="setup-section">
+      <div class="setup-label">내 이름</div>
+      <input class="setup-input" id="setup-name" placeholder="예: Harry, 아내" maxlength="10">
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">냉장고 ID (공유 코드)</div>
+      <input class="setup-input" id="setup-room" placeholder="예: han-family-2024" style="font-family: var(--mono)">
+      <div style="font-size:11px; color:var(--text3); margin-top:6px;">아내와 같은 ID를 입력하면 실시간 공유됩니다</div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">Anthropic API Key (사진 스캔용)</div>
+      <input class="setup-input" id="setup-apikey" type="password" placeholder="sk-ant-..." style="font-family: var(--mono)">
+      <div style="font-size:11px; color:var(--text3); margin-top:6px;">영수증·사진 자동 인식에 사용됩니다</div>
+    </div>
+
+    <div class="setup-section">
+      <div class="setup-label">Firebase 설정 (실시간 동기화)</div>
+      <div class="config-notice">
+        💡 <strong>Firebase 설정 방법:</strong><br>
+        1. <a href="https://console.firebase.google.com" target="_blank" style="color:var(--accent2)">console.firebase.google.com</a> → 새 프로젝트 생성<br>
+        2. Realtime Database 활성화 (테스트 모드)<br>
+        3. 프로젝트 설정 → 웹앱 추가 → 아래 값 입력
+      </div>
+      <input class="setup-input" id="fb-project" placeholder="Firebase Project ID" style="margin-bottom:8px; font-family: var(--mono)">
+      <input class="setup-input" id="fb-key" placeholder="Firebase API Key" style="margin-bottom:8px; font-family: var(--mono)">
+      <input class="setup-input" id="fb-dburl" placeholder="Database URL (https://xxx.firebaseio.com)" style="font-family: var(--mono)">
+    </div>
+
+    <button class="btn-primary" onclick="startApp()">시작하기 →</button>
+    <button class="btn-secondary" onclick="startDemoMode()">🎯 데모 모드로 먼저 체험</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="header-left">
+      <span class="header-logo">🧊</span>
+      <span class="header-title">냉장고 지킴이</span>
+      <div class="header-sync" id="sync-status">
+        <span class="sync-dot"></span>
+        <span id="sync-label">로컬</span>
+      </div>
+    </div>
+    <div class="header-user" id="header-user">나</div>
+  </header>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home',this)">
+      <span class="tab-icon">📊</span>현황
+    </button>
+    <button class="tab-btn" data-tab="fridge" onclick="switchTab('fridge',this)">
+      <span class="tab-icon">🧊</span>냉장고
+    </button>
+    <button class="tab-btn" data-tab="urgent" onclick="switchTab('urgent',this)">
+      <span class="tab-icon">⚠️</span>긴급소진
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings',this)">
+      <span class="tab-icon">⚙️</span>설정
+    </button>
+  </div>
+
+  <!-- HOME TAB -->
+  <div class="tab-content active" id="tab-home">
+    <div class="summary-grid">
+      <div class="stat-card danger">
+        <div class="stat-num" id="stat-danger">0</div>
+        <div class="stat-label">🔴 D-3 이내</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-num" id="stat-warn">0</div>
+        <div class="stat-label">🟡 D-7 이내</div>
+      </div>
+      <div class="stat-card good">
+        <div class="stat-num" id="stat-good">0</div>
+        <div class="stat-label">🟢 여유 있음</div>
+      </div>
+      <div class="stat-card total">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">📦 전체 품목</div>
+      </div>
+    </div>
+
+    <div class="section-title">🔴 지금 당장 먹어야 할 것들</div>
+    <div id="urgent-list-home"></div>
+
+    <div class="section-title" style="margin-top:20px">🟡 이번 주 안에 소진 필요</div>
+    <div id="warn-list-home"></div>
+  </div>
+
+  <!-- FRIDGE TAB -->
+  <div class="tab-content" id="tab-fridge">
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-chip active" onclick="filterItems('전체',this)">전체</button>
+      <button class="filter-chip" onclick="filterItems('냉장',this)">🧊 냉장</button>
+      <button class="filter-chip" onclick="filterItems('냉동',this)">🧊 냉동</button>
+      <button class="filter-chip" onclick="filterItems('반찬',this)">🍱 반찬</button>
+      <button class="filter-chip" onclick="filterItems('채소',this)">🥬 채소</button>
+      <button class="filter-chip" onclick="filterItems('육류',this)">🥩 육류</button>
+      <button class="filter-chip" onclick="filterItems('유제품',this)">🥛 유제품</button>
+      <button class="filter-chip" onclick="filterItems('조미료',this)">🧂 조미료</button>
+    </div>
+    <div id="fridge-list"></div>
+  </div>
+
+  <!-- URGENT TAB -->
+  <div class="tab-content" id="tab-urgent">
+    <div style="margin-bottom:16px">
+      <div style="font-size:13px; color:var(--text2); line-height:1.6">
+        유통기한이 임박한 식재료를 먼저 소진하세요.<br>낭비를 줄이고 식비를 아낄 수 있어요.
+      </div>
+    </div>
+    <div id="urgent-list-full"></div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content" id="tab-settings">
+    <div class="settings-section">
+      <div class="settings-row">
+        <div class="settings-row-left">
+          <div class="settings-row-title" id="setting-name-display">이름 없음</div>
+          <div class="settings-row-sub" id="setting-room-display">냉장고 ID 없음</div>
+        </div>
+        <div class="settings-row-right">👤</div>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-row" onclick="document.getElementById('modal-scan').classList.add('open')">
+        <div class="settings-row-left">
+          <div class="settings-row-title">📷 영수증 / 사진 스캔</div>
+          <div class="settings-row-sub">Claude AI로 식재료 자동 인식</div>
+        </div>
+        <div class="settings-row-right">›</div>
+      </div>
+      <div class="settings-row" onclick="resetApp()">
+        <div class="settings-row-left">
+          <div class="settings-row-title">🔄 초기화</div>
+          <div class="settings-row-sub">설정 및 데이터 초기화</div>
+        </div>
+        <div class="settings-row-right">›</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:24px; font-size:11px; color:var(--text3)">
+      냉장고 지킴이 v1.0<br>Powered by Claude Vision + Firebase
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" onclick="openAddModal()">＋</button>
+</div>
+
+<!-- ADD ITEM MODAL -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🛒 식재료 추가</div>
+
+    <div class="form-group">
+      <label class="form-label">품목명</label>
+      <input class="form-input" id="add-name" placeholder="예: 김치, 계란, 삼겹살">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">카테고리</label>
+      <div class="category-grid" id="category-grid">
+        <button class="cat-btn selected" data-cat="냉장" onclick="selectCat(this)">
+          <span class="cat-emoji">🧊</span>냉장
+        </button>
+        <button class="cat-btn" data-cat="냉동" onclick="selectCat(this)">
+          <span class="cat-emoji">❄️</span>냉동
+        </button>
+        <button class="cat-btn" data-cat="반찬" onclick="selectCat(this)">
+          <span class="cat-emoji">🍱</span>반찬
+        </button>
+        <button class="cat-btn" data-cat="채소" onclick="selectCat(this)">
+          <span class="cat-emoji">🥬</span>채소
+        </button>
+        <button class="cat-btn" data-cat="육류" onclick="selectCat(this)">
+          <span class="cat-emoji">🥩</span>육류
+        </button>
+        <button class="cat-btn" data-cat="유제품" onclick="selectCat(this)">
+          <span class="cat-emoji">🥛</span>유제품
+        </button>
+        <button class="cat-btn" data-cat="조미료" onclick="selectCat(this)">
+          <span class="cat-emoji">🧂</span>조미료
+        </button>
+        <button class="cat-btn" data-cat="기타" onclick="selectCat(this)">
+          <span class="cat-emoji">📦</span>기타
+        </button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">수량</label>
+        <input class="form-input" id="add-qty" type="number" placeholder="1" min="0.1" step="0.1" value="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">단위</label>
+        <input class="form-input" id="add-unit" placeholder="개 / g / L">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">유통기한 (없으면 비워두세요)</label>
+      <input class="form-input" id="add-expiry" type="date">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">메모</label>
+      <input class="form-input" id="add-memo" placeholder="예: 부모님이 주신 깍두기">
+    </div>
+
+    <button class="btn-primary" onclick="addItem()">추가하기</button>
+    <button class="btn-secondary" onclick="closeModal('modal-add')">취소</button>
+  </div>
+</div>
+
+<!-- SCAN MODAL -->
+<div class="modal-overlay" id="modal-scan">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">📷 사진으로 스캔</div>
+
+    <div id="scan-area-wrapper">
+      <div class="scan-area" id="scan-area" onclick="document.getElementById('file-input').click()">
+        <div class="scan-icon">📷</div>
+        <div class="scan-text">사진을 찍거나 갤러리에서 선택</div>
+        <div class="scan-hint">영수증, 유통기한 스티커, 식재료 사진 모두 가능</div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" capture="environment" onchange="handleImageSelect(this)">
+    </div>
+
+    <img id="scan-preview" class="scan-preview">
+
+    <div class="scan-loading" id="scan-loading">
+      <div class="scan-spinner"></div>
+      <div style="font-size:13px; color:var(--text2)">Claude AI가 식재료를 인식하는 중...</div>
+    </div>
+
+    <div class="scan-results" id="scan-results">
+      <div style="font-size:13px; font-weight:600; margin-bottom:10px; color:var(--accent)">✅ 인식된 식재료 (추가할 항목 선택)</div>
+      <div id="scan-result-list"></div>
+      <button class="btn-primary" style="margin-top:12px" onclick="addScannedItems()">선택한 항목 추가</button>
+    </div>
+
+    <button class="btn-secondary" onclick="closeModal('modal-scan'); resetScan()">닫기</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+// ── Firebase SDK ──
+let db = null;
+let firebaseRef = null;
+let unsubscribe = null;
+let USE_FIREBASE = false;
+
+async function initFirebase(projectId, apiKey, dbUrl) {
+  if (!projectId || !apiKey || !dbUrl) return false;
+  try {
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js');
+    const { getDatabase, ref, onValue, set, get } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js');
+
+    const app = initializeApp({
+      apiKey,
+      projectId,
+      databaseURL: dbUrl,
+    });
+
+    db = getDatabase(app);
+    window._fbRef = ref;
+    window._fbOnValue = onValue;
+    window._fbSet = set;
+    window._fbGet = get;
+    window._db = db;
+
+    USE_FIREBASE = true;
+    document.getElementById('sync-label').textContent = '동기화';
+    document.querySelector('.sync-dot').style.background = 'var(--accent)';
+    return true;
+  } catch(e) {
+    console.error('Firebase init failed', e);
+    return false;
+  }
+}
+
+async function fbSave(roomId, data) {
+  if (!USE_FIREBASE || !window._db) return;
+  try {
+    const r = window._fbRef(window._db, `fridges/${roomId}`);
+    await window._fbSet(r, data);
+  } catch(e) { console.error('fbSave error', e); }
+}
+
+function fbListen(roomId, callback) {
+  if (!USE_FIREBASE || !window._db) return;
+  const r = window._fbRef(window._db, `fridges/${roomId}`);
+  window._fbOnValue(r, snap => {
+    const val = snap.val();
+    if (val) callback(val);
+  });
+}
+
+// ── App State ──
+let state = {
+  items: [],
+  user: '나',
+  roomId: 'local',
+  apiKey: '',
+  filter: '전체',
+};
+
+const CATEGORY_EMOJI = {
+  냉장:'🧊', 냉동:'❄️', 반찬:'🍱', 채소:'🥬',
+  육류:'🥩', 유제품:'🥛', 조미료:'🧂', 기타:'📦'
+};
+
+// ── Storage ──
+function save() {
+  localStorage.setItem('fridge_items', JSON.stringify(state.items));
+  if (USE_FIREBASE) fbSave(state.roomId, { items: state.items, updatedBy: state.user, updatedAt: Date.now() });
+}
+
+function load() {
+  const raw = localStorage.getItem('fridge_items');
+  if (raw) state.items = JSON.parse(raw);
+}
+
+// ── Setup ──
+window.startApp = async function() {
+  const name = document.getElementById('setup-name').value.trim() || '나';
+  const room = document.getElementById('setup-room').value.trim() || 'local-' + Date.now();
+  const apiKey = document.getElementById('setup-apikey').value.trim();
+  const fbProject = document.getElementById('fb-project').value.trim();
+  const fbKey = document.getElementById('fb-key').value.trim();
+  const fbDbUrl = document.getElementById('fb-dburl').value.trim();
+
+  state.user = name;
+  state.roomId = room;
+  state.apiKey = apiKey;
+
+  localStorage.setItem('fridge_config', JSON.stringify({ name, room, apiKey, fbProject, fbKey, fbDbUrl }));
+
+  if (fbProject && fbKey && fbDbUrl) {
+    const ok = await initFirebase(fbProject, fbKey, fbDbUrl);
+    if (ok) {
+      fbListen(room, remote => {
+        if (remote.items) { state.items = remote.items; renderAll(); }
+      });
+    }
+  }
+
+  load();
+  launchApp();
+}
+
+window.startDemoMode = function() {
+  state.user = '데모';
+  state.roomId = 'demo';
+  state.items = getDemoData();
+  launchApp();
+}
+
+function launchApp() {
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('header-user').textContent = state.user;
+  document.getElementById('setting-name-display').textContent = state.user;
+  document.getElementById('setting-room-display').textContent = '냉장고: ' + state.roomId;
+  renderAll();
+}
+
+// ── Utilities ──
+function getDaysUntilExpiry(expiryDate) {
+  if (!expiryDate) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const exp = new Date(expiryDate);
+  return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+}
+
+function getStatus(item) {
+  const days = getDaysUntilExpiry(item.expiry);
+  if (days === null) return 'none';
+  if (days <= 0) return 'expired';
+  if (days <= 3) return 'danger';
+  if (days <= 7) return 'warn';
+  return 'good';
+}
+
+function getBadge(item) {
+  const days = getDaysUntilExpiry(item.expiry);
+  if (days === null) return `<span class="item-badge badge-none">기한없음</span>`;
+  if (days <= 0) return `<span class="item-badge badge-danger">만료됨</span>`;
+  if (days <= 3) return `<span class="item-badge badge-danger">D-${days}</span>`;
+  if (days <= 7) return `<span class="item-badge badge-warn">D-${days}</span>`;
+  return `<span class="item-badge badge-good">D-${days}</span>`;
+}
+
+function renderItemCard(item) {
+  const status = getStatus(item);
+  const statusClass = status === 'expired' ? 'status-danger' : `status-${status}`;
+  const emoji = CATEGORY_EMOJI[item.category] || '📦';
+  const addedDate = item.addedAt ? new Date(item.addedAt).toLocaleDateString('ko-KR', {month:'numeric',day:'numeric'}) : '';
+
+  return `<div class="item-card ${statusClass}" id="card-${item.id}">
+    <span class="item-emoji">${emoji}</span>
+    <div class="item-info">
+      <div class="item-name">${item.name}</div>
+      <div class="item-meta">
+        <span class="item-category">${item.category}</span>
+        ${item.expiry ? `<span class="item-date">${item.expiry}</span>` : ''}
+        ${item.memo ? `<span class="item-date" style="color:var(--text3)">📝</span>` : ''}
+      </div>
+    </div>
+    ${getBadge(item)}
+    <span class="item-qty">${item.qty}${item.unit||''}</span>
+    <div class="item-actions">
+      <button class="icon-btn consume" onclick="consumeItem('${item.id}')" title="소진">✓</button>
+      <button class="icon-btn delete" onclick="deleteItem('${item.id}')" title="삭제">✕</button>
+    </div>
+  </div>`;
+}
+
+// ── Render ──
+function renderAll() {
+  renderStats();
+  renderFridgeList();
+  renderUrgentLists();
+}
+
+function renderStats() {
+  const danger = state.items.filter(i => ['danger','expired'].includes(getStatus(i))).length;
+  const warn = state.items.filter(i => getStatus(i) === 'warn').length;
+  const good = state.items.filter(i => getStatus(i) === 'good').length;
+  document.getElementById('stat-danger').textContent = danger;
+  document.getElementById('stat-warn').textContent = warn;
+  document.getElementById('stat-good').textContent = good;
+  document.getElementById('stat-total').textContent = state.items.length;
+}
+
+function renderFridgeList() {
+  const filtered = state.filter === '전체'
+    ? state.items
+    : state.items.filter(i => i.category === state.filter);
+
+  const sorted = [...filtered].sort((a,b) => {
+    const da = getDaysUntilExpiry(a.expiry) ?? 9999;
+    const db2 = getDaysUntilExpiry(b.expiry) ?? 9999;
+    return da - db2;
+  });
+
+  const el = document.getElementById('fridge-list');
+  if (sorted.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🛒</div><div class="empty-text">식재료를 추가해보세요!</div></div>`;
+    return;
+  }
+  el.innerHTML = sorted.map(renderItemCard).join('');
+}
+
+function renderUrgentLists() {
+  const danger = state.items.filter(i => ['danger','expired'].includes(getStatus(i)))
+    .sort((a,b) => (getDaysUntilExpiry(a.expiry)??999) - (getDaysUntilExpiry(b.expiry)??999));
+  const warn = state.items.filter(i => getStatus(i) === 'warn')
+    .sort((a,b) => (getDaysUntilExpiry(a.expiry)??999) - (getDaysUntilExpiry(b.expiry)??999));
+
+  const dangerHTML = danger.length ? danger.map(renderItemCard).join('') :
+    `<div style="color:var(--text3); font-size:13px; padding:12px 0">긴급 소진 항목 없음 👍</div>`;
+  const warnHTML = warn.length ? warn.map(renderItemCard).join('') :
+    `<div style="color:var(--text3); font-size:13px; padding:12px 0">이번 주 만료 항목 없음 👍</div>`;
+
+  document.getElementById('urgent-list-home').innerHTML = dangerHTML;
+  document.getElementById('warn-list-home').innerHTML = warnHTML;
+
+  const full = [...danger, ...warn];
+  document.getElementById('urgent-list-full').innerHTML = full.length
+    ? full.map(renderItemCard).join('')
+    : `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">긴급 소진 항목이 없어요!<br>냉장고가 잘 관리되고 있습니다.</div></div>`;
+}
+
+// ── Actions ──
+window.filterItems = function(cat, el) {
+  state.filter = cat;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderFridgeList();
+}
+
+window.switchTab = function(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+window.openAddModal = function() {
+  document.getElementById('modal-add').classList.add('open');
+  document.getElementById('add-name').focus();
+}
+
+window.closeModal = function(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+let selectedCat = '냉장';
+window.selectCat = function(btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedCat = btn.dataset.cat;
+}
+
+window.addItem = function() {
+  const name = document.getElementById('add-name').value.trim();
+  if (!name) { showToast('품목명을 입력해주세요'); return; }
+
+  const item = {
+    id: Date.now().toString(),
+    name,
+    category: selectedCat,
+    qty: parseFloat(document.getElementById('add-qty').value) || 1,
+    unit: document.getElementById('add-unit').value.trim(),
+    expiry: document.getElementById('add-expiry').value || null,
+    memo: document.getElementById('add-memo').value.trim(),
+    addedBy: state.user,
+    addedAt: Date.now(),
+  };
+
+  state.items.push(item);
+  save();
+  renderAll();
+  closeModal('modal-add');
+  showToast(`✅ ${name} 추가됨`);
+
+  // Reset form
+  document.getElementById('add-name').value = '';
+  document.getElementById('add-qty').value = '1';
+  document.getElementById('add-unit').value = '';
+  document.getElementById('add-expiry').value = '';
+  document.getElementById('add-memo').value = '';
+}
+
+window.consumeItem = function(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  state.items = state.items.filter(i => i.id !== id);
+  save();
+  renderAll();
+  showToast(`🍽️ ${item.name} 소진 완료!`);
+}
+
+window.deleteItem = function(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  if (!confirm(`"${item.name}"을 삭제하시겠어요?`)) return;
+  state.items = state.items.filter(i => i.id !== id);
+  save();
+  renderAll();
+  showToast(`🗑️ ${item.name} 삭제됨`);
+}
+
+// ── Scan with Claude Vision ──
+let scannedResults = [];
+
+window.handleImageSelect = async function(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  // Show preview
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('scan-preview');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+
+  document.getElementById('scan-loading').style.display = 'block';
+  document.getElementById('scan-results').style.display = 'none';
+
+  try {
+    const base64 = await fileToBase64(file);
+    const results = await callClaudeVision(base64, file.type);
+    scannedResults = results;
+    showScanResults(results);
+  } catch(e) {
+    showToast('❌ 스캔 실패: ' + e.message);
+    document.getElementById('scan-loading').style.display = 'none';
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.onerror = () => rej(new Error('파일 읽기 실패'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function callClaudeVision(base64, mediaType) {
+  const apiKey = state.apiKey || localStorage.getItem('fridge_config') && JSON.parse(localStorage.getItem('fridge_config')).apiKey;
+
+  if (!apiKey) throw new Error('API Key가 없습니다. 설정에서 입력해주세요.');
+
+  const prompt = `이 이미지에서 식재료 또는 식품 정보를 추출해주세요.
+영수증이면 구매한 식품 목록을, 유통기한 스티커나 패키지라면 품목명과 유통기한을 추출해주세요.
+
+반드시 아래 JSON 형식으로만 답변하세요 (다른 텍스트 없이):
+{
+  "items": [
+    {
+      "name": "품목명",
+      "category": "냉장|냉동|반찬|채소|육류|유제품|조미료|기타 중 하나",
+      "qty": 1,
+      "unit": "개|g|L|팩 등",
+      "expiry": "YYYY-MM-DD 형식 또는 null"
+    }
+  ]
+}`;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true',
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1000,
+      messages: [{
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+          { type: 'text', text: prompt }
+        ]
+      }]
+    })
+  });
+
+  if (!resp.ok) throw new Error(`API 오류 ${resp.status}`);
+  const data = await resp.json();
+  const text = data.content[0].text.replace(/```json|```/g, '').trim();
+  const parsed = JSON.parse(text);
+  return parsed.items || [];
+}
+
+function showScanResults(items) {
+  document.getElementById('scan-loading').style.display = 'none';
+
+  if (!items.length) {
+    showToast('식재료를 인식하지 못했어요. 다시 시도해주세요.');
+    return;
+  }
+
+  const list = document.getElementById('scan-result-list');
+  list.innerHTML = items.map((item, i) => `
+    <div class="scan-result-item">
+      <div class="scan-result-check checked" id="check-${i}" onclick="toggleCheck(${i}, this)">✓</div>
+      <span style="flex:1">${CATEGORY_EMOJI[item.category]||'📦'} ${item.name}</span>
+      <span style="font-size:12px; color:var(--text2)">${item.qty}${item.unit||''}</span>
+      ${item.expiry ? `<span style="font-family:var(--mono);font-size:11px;color:var(--warn)">${item.expiry}</span>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('scan-results').style.display = 'block';
+}
+
+window.toggleCheck = function(i, el) {
+  el.classList.toggle('checked');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+window.addScannedItems = function() {
+  const checks = document.querySelectorAll('[id^="check-"]');
+  let added = 0;
+  checks.forEach((el, i) => {
+    if (el.classList.contains('checked')) {
+      const item = { ...scannedResults[i], id: Date.now().toString() + i, addedBy: state.user, addedAt: Date.now() };
+      state.items.push(item);
+      added++;
+    }
+  });
+  save();
+  renderAll();
+  closeModal('modal-scan');
+  resetScan();
+  showToast(`✅ ${added}개 항목이 추가되었습니다`);
+}
+
+window.resetScan = function() {
+  document.getElementById('scan-preview').style.display = 'none';
+  document.getElementById('scan-results').style.display = 'none';
+  document.getElementById('scan-loading').style.display = 'none';
+  document.getElementById('file-input').value = '';
+  scannedResults = [];
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+window.showToast = showToast;
+
+// ── Reset ──
+window.resetApp = function() {
+  if (!confirm('모든 데이터와 설정을 초기화하시겠어요?')) return;
+  localStorage.clear();
+  location.reload();
+}
+
+// ── Demo Data ──
+function getDemoData() {
+  const today = new Date();
+  const d = (n) => {
+    const d = new Date(today);
+    d.setDate(d.getDate() + n);
+    return d.toISOString().split('T')[0];
+  };
+  return [
+    { id:'1', name:'어머니 깍두기', category:'반찬', qty:1, unit:'통', expiry:d(2), memo:'어머니가 주신 것', addedBy:'Harry', addedAt:Date.now() },
+    { id:'2', name:'삼겹살', category:'육류', qty:500, unit:'g', expiry:d(1), addedBy:'Harry', addedAt:Date.now() },
+    { id:'3', name:'두부', category:'냉장', qty:2, unit:'모', expiry:d(3), addedBy:'아내', addedAt:Date.now() },
+    { id:'4', name:'계란', category:'냉장', qty:10, unit:'개', expiry:d(14), addedBy:'아내', addedAt:Date.now() },
+    { id:'5', name:'시금치', category:'채소', qty:1, unit:'단', expiry:d(5), addedBy:'Harry', addedAt:Date.now() },
+    { id:'6', name:'우유', category:'유제품', qty:1, unit:'L', expiry:d(6), addedBy:'아내', addedAt:Date.now() },
+    { id:'7', name:'냉동 만두', category:'냉동', qty:30, unit:'개', expiry:d(60), addedBy:'Harry', addedAt:Date.now() },
+    { id:'8', name:'간장', category:'조미료', qty:1, unit:'병', expiry:null, addedBy:'아내', addedAt:Date.now() },
+    { id:'9', name:'된장찌개 건더기', category:'반찬', qty:1, unit:'그릇', expiry:d(4), memo:'부모님 반찬', addedBy:'Harry', addedAt:Date.now() },
+    { id:'10', name:'요거트', category:'유제품', qty:4, unit:'개', expiry:d(7), addedBy:'아내', addedAt:Date.now() },
+  ];
+}
+
+// ── Auto-load saved config ──
+(function autoLoad() {
+  const saved = localStorage.getItem('fridge_config');
+  if (saved) {
+    try {
+      const cfg = JSON.parse(saved);
+      document.getElementById('setup-name').value = cfg.name || '';
+      document.getElementById('setup-room').value = cfg.room || '';
+      document.getElementById('setup-apikey').value = cfg.apiKey || '';
+      document.getElementById('fb-project').value = cfg.fbProject || '';
+      document.getElementById('fb-key').value = cfg.fbKey || '';
+      document.getElementById('fb-dburl').value = cfg.fbDbUrl || '';
+    } catch(e) {}
+  }
+})();
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) {
+      overlay.classList.remove('open');
+      resetScan();
+    }
+  });
+});
+
+</script>
+</body>
+</html>
